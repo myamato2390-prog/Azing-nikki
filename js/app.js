@@ -4,7 +4,7 @@ import {
   WEATHER, WIND_DIRS, LIGHTS, SHIOMAWARI, SIZE_FEEL, JIAI, TIDE_STAGES, JIG_WEIGHTS, RANGES, ACTIONS, BYCATCH, LINE_TYPES, TACKLE_FIELDS,
   TACHI_TACKLE_FIELDS, RIGS, TENYA_WEIGHTS, BAITS, HYBRID, TACHI_ACTIONS, F_SIZES, SHARED_KEYS,
   newTrip, normalizeTrip, sortTrips, formatDate, formatWeather, formatSun, formatDayTemps, formatWind, formatHighs, formatLows,
-  formatMoves, formatTimeRange, endsNextDay, isNextDayTime, formatClock, normalizeTime, tackleSummary, block, sizesTotal, maxF,
+  formatMoves, formatTimeRange, endsNextDay, isNextDayTime, formatClock, normalizeTime, tackleSummary, block, sizesTotal, maxF, emptySizes,
   starKey, starItem, starLabel, starState, cycleStar, starredFirst, starText,
   has, num, uid, todayISO, seasonOf,
 } from './model.js';
@@ -19,7 +19,7 @@ import { packToLink, parseCardText, uploadPack, downloadPack, shortLinkMessage, 
 import { shiomawari, tideForTrip } from './tide.js';
 import { sunTimes } from './sun.js';
 
-const APP_VERSION = '0.7.0';
+const APP_VERSION = '0.7.1';
 
 const state = {
   trips: [],
@@ -752,7 +752,7 @@ function viewEdit(id, tab = 'before') {
         ${field('最初にアタリがあった時刻', timeInput(form, `${B}.firstHit`, '例: 1945'))}
         <div id="first-hit-note" class="hint"></div>
         ${group('サイズごとの匹数', `<div class="sizes">${F_SIZES.map((f) => `<div class="size-step"><span class="size-lbl">${f}</span>${stepper(form, `${B}.sizes.${f}`, '匹')}</div>`).join('')}</div>
-          <div class="size-total" id="size-total"></div>`)}
+          <div class="size-total" id="size-total"></div><button type="button" class="btn small zero-btn" data-act="zero" data-kind="${k}">0匹で記録</button>`)}
         ${group('バラシ', stepper(form, `${R}.bare`, '回'))}
         ${tail}
         <h3>仕掛け・餌</h3>
@@ -768,7 +768,7 @@ function viewEdit(id, tab = 'before') {
     }
     return `<div class="kind-pane" style="--kind:${KIND_COLOR[k]}">${kindHead(k, 'アジの釣果')}
       ${common}
-      ${group('匹数', stepper(form, `${R}.count`, '匹'), 'big')}
+      ${group('匹数', `${stepper(form, `${R}.count`, '匹')}<button type="button" class="btn small zero-btn" data-act="zero" data-kind="${k}">0匹で記録</button>`, 'big')}
       ${field('最大サイズ', `<div class="with-unit">${numInput(form, `${R}.maxSize`, 'step="0.1" min="0"')}<span>cm</span></div>`)}
       ${group('バラシ', stepper(form, `${R}.bare`, '回'))}
       ${group('サイズ感', chips(form, `${R}.sizeFeel`, SIZE_FEEL))}
@@ -924,7 +924,7 @@ function viewEdit(id, tab = 'before') {
     const el = $('#size-total', root);
     if (!el || !recs.tachiuo) return;
     const sz = recs.tachiuo.tachiuo.sizes;
-    el.textContent = has(recs.tachiuo.count) ? `合計 ${sizesTotal(sz)}匹${maxF(sz) ? `　最大 ${maxF(sz)}` : ''}` : '＋を押して、サイズごとに数えます';
+    el.textContent = has(recs.tachiuo.count) ? `合計 ${sizesTotal(sz)}匹${recs.tachiuo.count === 0 ? '（0匹で記録）' : ''}${maxF(sz) ? `　最大 ${maxF(sz)}` : ''}` : '＋を押して、サイズごとに数えます';
   };
 
   const refreshPlace = () => {
@@ -1253,6 +1253,13 @@ function viewEdit(id, tab = 'before') {
       if (!starState(a.worms, 'worms', key)) a.worms = cycleStar(a.worms, 'worms', key);
       $('#add-worm-name', root).value = ''; $('#add-worm-color', root).value = '';
       renderLures(); touch();
+    } else if (act === 'zero') {
+      // 釣れなかった日も記録として残す（匹数 0）
+      const t = recs[el.dataset.kind];
+      t.count = 0;
+      if (t.kind === 'tachiuo') t.tachiuo.sizes = emptySizes();
+      refreshInputs(); refreshSizes(); touch();
+      toast('0匹で記録しました');
     } else if (act === 'add-hybrid') {
       const inp = $('#add-hybrid', root);
       // 「f15」「Ｆ－１５」なども「F-15」にそろえる

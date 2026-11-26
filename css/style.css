@@ -412,3 +412,6 @@ body.is-test .deck.with-banner { height: calc(100dvh - var(--top-h) - var(--nav-
 .sun-line { margin: 0 0 6px; font-size: 14px; }
 .sun-line b { font-size: 16px; margin-right: 2px; }
 .sun-line .muted { margin-left: 4px; font-size: 12px; }
+
+/* 0匹で記録（v0.7.1） */
+.zero-btn { margin-top: 8px; }
