@@ -48,6 +48,9 @@ test('tidePattern: share of fishing time in jiai by tide phase; blank days count
   assert.equal(p.used, 4);
   assert.equal(p.phases[4].pct, 100);
   assert.equal(p.phases[0].pct, null); // 釣りをしていない潮
+  assert.equal(p.phases[0].mark, '？');
+  assert.equal(p.phases[4].mark, '○'); // 全部同じなら「ふつう」
+  assert.equal(tidePattern(dates.map((d) => at(d, { count: 0 })), noSun).phases[4].mark, '△');
   const q = tidePattern([...hits, ...dates.map((d) => at(d, { count: 0 })), at(dates[0], { jiai: [] })], noSun);
   assert.equal(q.used, 8);
   assert.equal(q.phases[4].pct, 50);

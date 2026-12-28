@@ -446,8 +446,9 @@ body.is-test .deck.with-banner { height: calc(100dvh - var(--top-h) - var(--nav-
 .pattern hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 .pattern svg { display: block; width: 100%; height: auto; }
 .pattern svg text { text-anchor: middle; font-size: 11px; fill: var(--sub); }
-.pattern svg .pt-few { font-size: 9px; }
-.pattern svg .pt-num { font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+.pattern svg .pt-few { font-size: 14px; }
+.pt-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-size: 13px; }
+.pattern svg .pt-num { font-size: 18px; font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
 .pattern svg rect { fill: var(--field-line); }
 .pattern svg rect.on { fill: #f08a3c; }
 .pattern svg path { fill: none; stroke: var(--main-text); stroke-width: 2; opacity: .4; }
