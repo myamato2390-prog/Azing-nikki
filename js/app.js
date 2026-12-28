@@ -19,8 +19,9 @@ import { packToLink, parseCardText, uploadPack, downloadPack, shortLinkMessage, 
 import { shiomawari, tideForTrip } from './tide.js';
 import { sunTimes } from './sun.js';
 import { tideGraph } from './tidegraph.js';
+import { tidePattern, hourly, byTerm } from './patterns.js';
 
-const APP_VERSION = '0.8.0';
+const APP_VERSION = '0.9.0';
 
 const state = {
   trips: [],
@@ -1443,6 +1444,53 @@ function viewSearch() {
   refresh();
 }
 
+// ---------- 釣れるパターン（まとめ画面。全部の年をまとめて計算する） ----------
+function patternHtml(kind) {
+  const trips = forAnalysis().filter((t) => t.kind === kind && has(t.count));
+  const cm = kind === 'tachiuo' ? '' : 'cm';
+  const tide = tidePattern(trips, sunOf), hour = hourly(trips), terms = byTerm(trips);
+
+  const W = 360, L = 6, bw = (W - L * 2) / 8, bot = 118;
+  const bars = tide.phases.map((p, i) => {
+    const mid = L + (i + 0.5) * bw, h = ((p.pct || 0) / 100) * 88;
+    return p.pct === null
+      ? `<text class="pt-few" x="${mid}" y="${bot - 5}">少ない</text>`
+      : `<rect class="${i === tide.best ? 'on' : ''}" x="${mid - bw / 2 + 3}" y="${bot - h}" width="${bw - 6}" height="${h}" rx="3"/><text class="pt-num" x="${mid}" y="${bot - h - 4}">${p.pct}%</text>`;
+  }).join('');
+  const curve = Array.from({ length: 81 }, (_, i) => `${i ? 'L' : 'M'}${(L + (i / 80) * (W - L * 2)).toFixed(1)},${(66 + Math.cos((i / 40) * Math.PI) * 44).toFixed(1)}`).join('');
+  const axis = [[0, '干潮', 'start'], [0.25, '上げ', 'middle'], [0.5, '満潮', 'middle'], [0.75, '下げ', 'middle'], [1, '干潮', 'end']]
+    .map(([f, s, a]) => `<text class="pt-axis" x="${L + f * (W - L * 2)}" y="${bot + 15}" style="text-anchor:${a}">${s}</text>`).join('');
+
+  const rows = (list) => {
+    const sure = list.filter((r) => !r.few);
+    const top = Math.max(hour.all.rate, ...(sure.length ? sure : list).map((r) => r.rate)) || 1;
+    return list.map((r) => `<div class="rate-row${r.few ? ' few' : ''}"><span>${esc(r.key)}</span>
+      <div><i style="width:${Math.min(100, (r.rate / top) * 100)}%"></i><u style="left:${(hour.all.rate / top) * 100}%"></u></div>
+      <b>${r.rate}<small>匹</small></b><em>${r.trips}回${r.few ? '・少ない' : ''}</em></div>`).join('');
+  };
+
+  const month = Number(todayISO().slice(5, 7));
+  const now = terms.find((m) => m.month === month), rest = terms.filter((m) => m !== now);
+  const termHtml = (m) => `<div class="term-month">${m.month}月${m.month === month ? '（今の月）' : ''}</div>${m.terms.map((r) => `<div class="term-row">
+        <b>${r.term}</b><div><span class="term-main"><strong>${r.count}</strong>匹<small>（1回 ${r.avg}匹）</small>${r.max ? `　最大 <strong>${esc(r.max)}</strong>${cm}` : ''}</span>
+        <span class="term-place">${r.places.length ? `📍 ${r.places.map((p) => `${esc(p.name)} ${p.count}匹`).join('・')}` : '釣れた場所なし'}</span></div><em>${r.trips}回</em></div>`).join('')}`;
+
+  return `<h3>🎯 釣れるパターン</h3>
+    <p class="muted">全部の年の記録（${kindName(kind)} ${trips.length}回）で計算しています。</p>
+    <section class="pattern"><h4>潮のどこで釣れたか</h4>
+      ${tide.best >= 0 ? `<div class="say">${tide.phases[tide.best].label}がいちばん釣れています</div>` : '<div class="say">まだ記録が少ないです</div>'}
+      ${tide.phases.some((p) => p.pct !== null) ? `<svg viewBox="0 0 ${W} 138" role="img" aria-label="潮のどこで釣れたか">${bars}<path d="${curve}"/><line x1="${L}" x2="${W - L}" y1="${bot}" y2="${bot}"/>${axis}</svg>` : ''}
+      <p>数字は、その潮で釣りをしていた時間のうち、時合だった割合（めやす）。港・開始・終了・時合が入っている${tide.used}回で計算</p></section>
+    <section class="pattern"><h4>1時間あたりの匹数</h4>
+      ${hour.all.trips ? `<div class="say">いつもは 1時間に ${hour.all.rate}匹</div>
+      ${rows(hour.by((t) => t.river))}<hr>${rows(hour.by((t) => t.sea?.tide?.shiomawari))}
+      <p>黄色の線＝いつもの平均。開始・終了が入っている${hour.all.trips}回で計算。3回未満はうすく出します</p>` : '<p>開始・終了の時刻を入れると出ます</p>'}</section>
+    <section class="pattern"><h4>時期別（上旬・中旬・下旬）</h4>
+      ${now ? termHtml(now) : `<div class="term-month">${month}月（今の月）</div><p>今の月の記録はまだありません</p>`}
+      ${rest.length ? `<details class="term-more"><summary>ほかの月を見る（${rest.length}か月分）</summary>${rest.map(termHtml).join('')}</details>` : ''}
+      <p>上旬＝1〜10日、中旬＝11〜20日、下旬＝21日から。1〜2回だけの時期は参考ていどに。移動した日は最初の港で数えます</p></section>`;
+}
+
 // ---------- 年ごとのまとめ ----------
 function viewSeason(season, kindArg) {
   setActiveTab('season');
@@ -1484,6 +1532,8 @@ function viewSeason(season, kindArg) {
     </div>
     ${s.maxTrip ? `<p class="note">最大：${formatDate(s.maxTrip.date)} ${esc(s.maxTrip.river)}${isShared(s.maxTrip) ? `（🤝${esc(sharedFrom(s.maxTrip))}さん）` : ''}</p>` : ''}
     ${s.bestTrip ? `<p class="note">最多：${formatDate(s.bestTrip.date)} ${esc(s.bestTrip.river)}${isShared(s.bestTrip) ? `（🤝${esc(sharedFrom(s.bestTrip))}さん）` : ''}</p>` : ''}
+    ${patternHtml(kind)}
+    <h3>${year}年のくわしい表</h3>
     ${tachi ? `<h3>サイズ別</h3>${table(['サイズ', '匹数'], s.bySize.map((r) => [r.size, r.count]))}` : ''}
 
     <h3>港別</h3>

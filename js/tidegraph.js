@@ -41,7 +41,7 @@ export function jiaiBands(t, sun = {}) {
 }
 
 // カードの満潮・干潮の時刻と、計算した時刻の差（港ごとの補正。時間）。合わなければ null
-function offsetOf(tide, station, date) {
+export function tideOffset(tide, station, date) {
   const saved = [...(tide.highs || []).map((x) => ['high', x]), ...(tide.lows || []).map((x) => ['low', x])].find(([, x]) => toH(x.time) !== null);
   if (!saved) return 0;
   const h = toH(saved[1].time) + (saved[1].nextDay ? 24 : 0);
@@ -55,7 +55,7 @@ function offsetOf(tide, station, date) {
 export function tideGraph(t, sun = {}) {
   const tide = t.sea?.tide, station = SIDE_STATION[t.sea?.side];
   if (!tide?.auto || !station || !/^\d{4}-\d{2}-\d{2}$/.test(t.date || '')) return '';
-  const off = offsetOf(tide, station, t.date);
+  const off = tideOffset(tide, station, t.date);
   if (off === null) return '';
 
   const span = fishingSpan(t), bands = jiaiBands(t, sun);

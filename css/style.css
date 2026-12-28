@@ -437,3 +437,33 @@ body.is-test .deck.with-banner { height: calc(100dvh - var(--top-h) - var(--nav-
 .tg-legend i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; margin-right: 3px; }
 .tg-note { margin-left: auto; }
 :root[data-theme="light"] .tg-fish { fill: color-mix(in srgb, var(--kind) 55%, #2b5876); background: color-mix(in srgb, var(--kind) 55%, #2b5876); opacity: .6; }
+
+/* 釣れるパターン（v0.9.0） */
+.pattern { background: var(--card); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.pattern h4 { margin: 0; font-size: 15px; }
+.pattern p { margin: 6px 0 0; font-size: 12px; color: var(--sub); }
+.pattern .say { margin: 2px 0 6px; font-size: 16px; font-weight: 800; color: var(--accent-text); }
+.pattern hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+.pattern svg { display: block; width: 100%; height: auto; }
+.pattern svg text { text-anchor: middle; font-size: 11px; fill: var(--sub); }
+.pattern svg .pt-few { font-size: 9px; }
+.pattern svg .pt-num { font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+.pattern svg rect { fill: var(--field-line); }
+.pattern svg rect.on { fill: #f08a3c; }
+.pattern svg path { fill: none; stroke: var(--main-text); stroke-width: 2; opacity: .4; }
+.pattern svg line { stroke: var(--line); }
+.rate-row { display: grid; grid-template-columns: 5.5em 1fr 3.4em 5em; gap: 8px; align-items: center; font-size: 13px; margin: 5px 0; }
+.rate-row div { position: relative; height: 14px; background: var(--field); border-radius: 4px; }
+.rate-row i { display: block; height: 100%; border-radius: 4px; background: var(--main-2); }
+.rate-row u { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--accent); }
+.rate-row b { text-align: right; font-size: 15px; }
+.rate-row small { font-weight: 400; font-size: 11px; }
+.rate-row em, .term-row em { font-style: normal; font-size: 11px; color: var(--sub); }
+.rate-row.few { opacity: .6; }
+.term-month { margin-top: 8px; font-weight: 800; color: var(--main-text); border-bottom: 1px solid var(--line); }
+.term-row { display: grid; grid-template-columns: 2.6em 1fr auto; gap: 8px; align-items: baseline; padding: 5px 0; font-size: 13px; }
+.term-row span { display: block; }
+.term-row strong { font-size: 16px; }
+.term-place { color: var(--sub); font-size: 12px; }
+:root[data-theme="light"] .rate-row div { background: var(--seg); }
+.term-more summary { padding: 10px 0; font-weight: 700; color: var(--main-text); cursor: pointer; }
