@@ -139,3 +139,11 @@ test('xlsx', () => {
   assert.equal(bytes[0], 0x50);
   if (process.env.XLSX_OUT) writeFileSync(process.env.XLSX_OUT, bytes);
 });
+
+test('distances: old records get an empty list, new ones are counted for both kinds', () => {
+  for (const kind of ['aji', 'tachiuo']) {
+    assert.deepEqual(normalizeTrip({ kind, [kind]: {} })[kind].distances, []);
+    const t = normalizeTrip({ kind, date: '2026-12-01', count: 1, [kind]: { distances: [{ name: '足元', star: true }, { name: '沖め' }] } });
+    assert.deepEqual(summarize([t]).stars.distances.map((r) => [r.label, r.stars, r.used]), [['足元', 1, 1], ['沖め', 0, 1]]);
+  }
+});

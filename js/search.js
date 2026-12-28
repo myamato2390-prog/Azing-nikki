@@ -1,6 +1,6 @@
 import { seasonOf, num, has, starLabel, jigLabel, sideName, kindName, block, formatSizes } from './model.js';
 
-const STAR_TYPES = ['jigheads', 'worms', 'ranges', 'actions', 'rigs', 'tenya', 'baits'];
+const STAR_TYPES = ['jigheads', 'worms', 'ranges', 'distances', 'actions', 'rigs', 'tenya', 'baits'];
 
 export function emptyQuery() {
   // who：'me'＝自分のカード（初期値）、'friends'＝仲間のカード、'all'＝全部

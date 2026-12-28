@@ -57,6 +57,7 @@
 | ジグヘッドの重さ | **複数選択＋★**（2-7）。0.4／0.6／0.8／1.0／1.2／1.5／2.0／3.0g のボタン＋手入力 |
 | ワーム | **複数選択＋★**。「名前・カラー」を1つとして入力（例：〇〇 2インチ／クリア夜光）。一度入れたワームは次からボタンに出る |
 | レンジ | **複数選択＋★**（表層／中層／ボトム） |
+| 距離 | **複数選択＋★**（足元／中間／沖め）。アジ・タチウオ両方（v0.10.0〜、使っている人の希望） |
 | 誘い方 | **複数選択＋★**（ただ巻き／リフト＆フォール／ドリフト／放置） |
 | 外道 | **名前だけ**の複数選択（メバル／カサゴ／カマス／セイゴ／サバ／イワシ／タチウオ／ベラ）＋手入力。一度入れた魚は次からボタンに出る。匹数は記録しない |
 | 移動した場所 | 途中で港を変えたときに追加（時刻・港） |
@@ -245,7 +246,7 @@
   aji: {
     tideStages: [],               // 釣れたときの潮
     tackle: { rod, reel, lineType, lineSize, leader },
-    jigheads: [{ g, star }], worms: [{ name, color, star }], ranges: [{ name, star }], actions: [{ name, star }],
+    jigheads: [{ g, star }], worms: [{ name, color, star }], ranges: [{ name, star }], distances: [{ name, star }], actions: [{ name, star }],
     bycatch: [],                  // 外道の名前だけ
   },
 
@@ -257,7 +258,7 @@
     rigs: [{ name, star }],                     // テンヤ／フリーフォール
     tenya: [{ g, star }],                       // テンヤの重さ（テンヤのときだけ）
     baits: [{ name, star }],                    // ドジョウ（大）… ／ 'ハイブリッドクロス F-15' のように硬さ付き
-    ranges: [{ name, star }], actions: [{ name, star }],
+    ranges: [{ name, star }], distances: [{ name, star }], actions: [{ name, star }],
     sizes: { 'F6以上': 0, F5: 0, F4: 0, F3: 0, 'F3未満': 0 },   // サイズごとの匹数
   },
 }

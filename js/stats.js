@@ -32,7 +32,7 @@ function rowOf(list) {
   };
 }
 
-// ★の多い順のランキング。type: 'jigheads' | 'worms' | 'ranges' | 'actions' | 'rigs' | 'tenya' | 'baits'
+// ★の多い順のランキング。type: 'jigheads' | 'worms' | 'ranges' | 'distances' | 'actions' | 'rigs' | 'tenya' | 'baits'
 // → [{ label, stars: ★の回数, used: 使った回数（★を含む） }]
 export function starRanking(trips, type) {
   const m = new Map();
@@ -80,7 +80,7 @@ export function summarize(trips) {
     bestTrip: bestTrip && num(bestTrip.count) > 0 ? bestTrip : null,
     totalBare,
     byRiver, bySide, byMonth, byShio,
-    stars: Object.fromEntries(['jigheads', 'worms', 'rigs', 'tenya', 'baits', 'ranges', 'actions'].map((k) => [k, starRanking(trips, k)])),
+    stars: Object.fromEntries(['jigheads', 'worms', 'rigs', 'tenya', 'baits', 'ranges', 'distances', 'actions'].map((k) => [k, starRanking(trips, k)])),
     // タチウオ：サイズごとの合計匹数
     bySize: F_SIZES.map((f) => ({ size: f, count: trips.reduce((a, t) => a + (Number(t.tachiuo?.sizes?.[f]) || 0), 0) })).filter((r) => r.count),
   };

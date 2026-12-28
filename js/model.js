@@ -45,6 +45,7 @@ export const SHIOMAWARI = ['大潮', '中潮', '小潮', '長潮', '若潮'];
 export const JIAI = ['夕まずめ', '〜20時', '20〜22時', '22〜24時', '0〜3時', '朝まずめ', '日中'];
 export const TIDE_STAGES = ['上げ始め', '上げ', '満潮前後', '下げ始め', '下げ', '干潮前後'];
 export const RANGES = ['表層', '中層', 'ボトム'];
+export const DISTANCES = ['足元', '中間', '沖め']; // 釣れた距離（使っている人の希望、v0.10.0）
 
 // ---------- アジ ----------
 export const SIZE_FEEL = ['豆アジ中心', '小アジ中心', '中アジ混じり', '尺アジ混じり'];
@@ -104,10 +105,10 @@ export function emptySea() {
   };
 }
 export function emptyAji() {
-  return { tideStages: [], tackle: emptyTackle(), jigheads: [], worms: [], ranges: [], actions: [], bycatch: [] };
+  return { tideStages: [], tackle: emptyTackle(), jigheads: [], worms: [], ranges: [], distances: [], actions: [], bycatch: [] };
 }
 export function emptyTachiuo() {
-  return { firstHit: '', tideStages: [], tackle: emptyTachiTackle(), rigs: [], tenya: [], baits: [], ranges: [], actions: [], sizes: emptySizes() };
+  return { firstHit: '', tideStages: [], tackle: emptyTachiTackle(), rigs: [], tenya: [], baits: [], ranges: [], distances: [], actions: [], sizes: emptySizes() };
 }
 const EMPTY = { aji: emptyAji, tachiuo: emptyTachiuo };
 
@@ -155,13 +156,13 @@ export function normalizeTrip(t) {
     block = {
       ...base.aji, ...Object.fromEntries(Object.entries(b).filter(([k]) => !SEA_KEYS.includes(k))),
       tideStages: arr(b.tideStages), tackle: { ...base.aji.tackle, ...(b.tackle || {}) },
-      jigheads: arr(b.jigheads), worms: arr(b.worms), ranges: arr(b.ranges), actions: arr(b.actions), bycatch: arr(b.bycatch),
+      jigheads: arr(b.jigheads), worms: arr(b.worms), ranges: arr(b.ranges), distances: arr(b.distances), actions: arr(b.actions), bycatch: arr(b.bycatch),
     };
   } else {
     block = {
       ...base.tachiuo, ...b,
       tideStages: arr(b.tideStages), tackle: { ...base.tachiuo.tackle, ...(b.tackle || {}) },
-      rigs: arr(b.rigs), tenya: arr(b.tenya), baits: arr(b.baits), ranges: arr(b.ranges), actions: arr(b.actions),
+      rigs: arr(b.rigs), tenya: arr(b.tenya), baits: arr(b.baits), ranges: arr(b.ranges), distances: arr(b.distances), actions: arr(b.actions),
       sizes: { ...emptySizes(), ...(b.sizes || {}) },
     };
   }
@@ -254,7 +255,7 @@ export function isNextDayTime(t, time) {
 export const formatClock = (t, time) => (time ? `${isNextDayTime(t, time) ? '翌' : ''}${time}` : '');
 
 // ---------- ★（使った／良かった） ----------
-// type: 'jigheads'・'tenya' {g} / 'worms' {name,color} / 'ranges'・'actions'・'rigs'・'baits' {name}
+// type: 'jigheads'・'tenya' {g} / 'worms' {name,color} / 'ranges'・'distances'・'actions'・'rigs'・'baits' {name}
 const WEIGHT_TYPES = ['jigheads', 'tenya'];
 export function starKey(type, item) {
   if (WEIGHT_TYPES.includes(type)) return String(Number(item.g));

@@ -1,7 +1,7 @@
 import * as db from './db.js';
 import {
   APP_ID, KIND, KINDS, KIND_COLOR, kindName, DEFAULT_PLACES, THEME_COLOR, SIDES, SIDE_COLOR, sideName, defaultPlace,
-  WEATHER, WIND_DIRS, LIGHTS, SHIOMAWARI, SIZE_FEEL, JIAI, TIDE_STAGES, JIG_WEIGHTS, RANGES, ACTIONS, BYCATCH, LINE_TYPES, TACKLE_FIELDS,
+  WEATHER, WIND_DIRS, LIGHTS, SHIOMAWARI, SIZE_FEEL, JIAI, TIDE_STAGES, JIG_WEIGHTS, RANGES, DISTANCES, ACTIONS, BYCATCH, LINE_TYPES, TACKLE_FIELDS,
   TACHI_TACKLE_FIELDS, RIGS, TENYA_WEIGHTS, BAITS, HYBRID, TACHI_ACTIONS, F_SIZES, SHARED_KEYS,
   newTrip, normalizeTrip, sortTrips, formatDate, formatWeather, formatSun, formatDayTemps, formatWind, formatHighs, formatLows,
   formatMoves, formatTimeRange, endsNextDay, isNextDayTime, formatClock, normalizeTime, tackleSummary, block, sizesTotal, maxF, emptySizes,
@@ -21,7 +21,7 @@ import { sunTimes } from './sun.js';
 import { tideGraph } from './tidegraph.js';
 import { tidePattern, hourly, byTerm } from './patterns.js';
 
-const APP_VERSION = '0.9.0';
+const APP_VERSION = '0.10.0';
 
 const state = {
   trips: [],
@@ -390,8 +390,8 @@ function cardHtml(t) {
   const stars = (type) => starredFirst(b[type], type).map((x) => `<span class="pill${x.star ? ' star' : ''}">${x.star ? '★' : ''}${esc(x.label)}</span>`).join('');
   const mx = tachi ? maxF(b.sizes) : has(t.maxSize) ? esc(t.maxSize) : '';
   const lure = tachi
-    ? b.rigs.length || b.tenya.length || b.baits.length || b.ranges.length || b.actions.length
-    : b.jigheads.length || b.worms.length || b.ranges.length || b.actions.length;
+    ? b.rigs.length || b.tenya.length || b.baits.length || b.ranges.length || b.distances.length || b.actions.length
+    : b.jigheads.length || b.worms.length || b.ranges.length || b.distances.length || b.actions.length;
   const sizes = tachi ? F_SIZES.filter((f) => Number(b.sizes[f]) > 0) : [];
 
   return `<article class="card" data-id="${t.id}" style="--river:${esc(color)};--kind:${KIND_COLOR[t.kind]}">
@@ -420,7 +420,7 @@ function cardHtml(t) {
         ${b.baits.length ? `<div><em>餌</em>${stars('baits')}</div>` : ''}` : `
         ${b.jigheads.length ? `<div><em>ジグヘッド</em>${stars('jigheads')}</div>` : ''}
         ${b.worms.length ? `<div><em>ワーム</em>${stars('worms')}</div>` : ''}`}
-      ${b.ranges.length || b.actions.length ? `<div><em>誘い</em>${stars('ranges')}${stars('actions')}</div>` : ''}
+      ${b.ranges.length || b.distances.length || b.actions.length ? `<div><em>誘い</em>${stars('ranges')}${stars('distances')}${stars('actions')}</div>` : ''}
       ${b.bycatch?.length ? `<div><em>外道</em>${tags(b.bycatch, 'plain')}</div>` : ''}
     </section>` : ''}
     <section class="grid" data-tg>
@@ -775,6 +775,7 @@ function viewEdit(id, tab = 'before') {
         ${group('餌', `<div id="st-baits"></div>
           <div class="add-row"><span class="add-lbl">${HYBRID}</span><input id="add-hybrid" placeholder="硬さ（例: F-15）"><button type="button" class="btn small" data-act="add-hybrid">追加</button></div>`)}
         ${group('レンジ', starChips(form, `${B}.ranges`, 'ranges', RANGES))}
+        ${group('距離', starChips(form, `${B}.distances`, 'distances', DISTANCES))}
         ${group('誘い方', starChips(form, `${B}.actions`, 'actions', TACHI_ACTIONS))}
         ${memo}
       </div>`;
@@ -793,6 +794,7 @@ function viewEdit(id, tab = 'before') {
       ${group('ワーム', `<div id="st-worms"></div>
         <div class="add-row"><input id="add-worm-name" list="dl-worm-name" placeholder="名前（例: 〇〇 2インチ）"><input id="add-worm-color" list="dl-worm-color" placeholder="カラー"><button type="button" class="btn small" data-act="add-worm">追加</button></div>`)}
       ${group('レンジ', starChips(form, `${B}.ranges`, 'ranges', RANGES))}
+      ${group('距離', starChips(form, `${B}.distances`, 'distances', DISTANCES))}
       ${group('誘い方', starChips(form, `${B}.actions`, 'actions', ACTIONS))}
       <h3>外道</h3>
       <div id="bycatch"></div>
@@ -969,7 +971,7 @@ function viewEdit(id, tab = 'before') {
   // 作戦ボード：釣り物ごとに、同じ港・同じ側で条件の近い過去の釣行
   const lureText = (t) => {
     const b = block(t);
-    const types = t.kind === 'tachiuo' ? ['rigs', 'tenya', 'baits', 'ranges', 'actions'] : ['jigheads', 'worms', 'ranges', 'actions'];
+    const types = t.kind === 'tachiuo' ? ['rigs', 'tenya', 'baits', 'ranges', 'distances', 'actions'] : ['jigheads', 'worms', 'ranges', 'distances', 'actions'];
     return types.map((k) => starText((b[k] || []).filter((x) => x.star), k)).filter(Boolean).join('　');
   };
   const refreshBoard = () => {
@@ -1552,6 +1554,7 @@ function viewSeason(season, kindArg) {
     <div class="gap"></div>${starTable('餌', s.stars.baits)}` : `${starTable('ジグヘッド', s.stars.jigheads)}
     <div class="gap"></div>${starTable('ワーム', s.stars.worms)}`}
     <div class="gap"></div>${starTable('レンジ', s.stars.ranges)}
+    <div class="gap"></div>${starTable('距離', s.stars.distances)}
     <div class="gap"></div>${starTable('誘い方', s.stars.actions)}
 
     <button type="button" class="btn line wide" id="season-image">🖼 まとめ画像をLINEで送る</button>

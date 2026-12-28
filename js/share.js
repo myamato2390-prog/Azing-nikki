@@ -82,7 +82,7 @@ function draw(ctx, t, photo, measureOnly, color) {
     row('ジグヘッド', starText(b.jigheads, 'jigheads'));
     row('ワーム', starText(b.worms, 'worms'));
   }
-  row('レンジ・誘い', [starText(b.ranges, 'ranges'), starText(b.actions, 'actions')].filter(Boolean).join('　'));
+  row('レンジ・誘い', [starText(b.ranges, 'ranges'), starText(b.distances, 'distances'), starText(b.actions, 'actions')].filter(Boolean).join('　'));
   if (!tachi) row('外道', b.bycatch.join('・'));
 
   const tide = [a.tide.shiomawari, formatHighs(t) ? `満潮 ${formatHighs(t)}` : '', formatLows(t) ? `干潮 ${formatLows(t)}` : ''].filter(Boolean).join('　');

@@ -42,6 +42,7 @@ const AJI_COLUMNS = [
   ['ジグヘッド', 16, (t) => starText(t.aji.jigheads, 'jigheads')],
   ['ワーム', 28, (t) => starText(t.aji.worms, 'worms')],
   ['レンジ', 12, (t) => starText(t.aji.ranges, 'ranges')],
+  ['距離', 12, (t) => starText(t.aji.distances, 'distances')],
   ['誘い方', 18, (t) => starText(t.aji.actions, 'actions')],
   ['外道', 16, (t) => (t.aji.bycatch || []).join('、')],
   ...TACKLE_FIELDS.map(([k, label]) => [label, 14, (t) => t.aji.tackle?.[k]]),
@@ -58,6 +59,7 @@ const TACHI_COLUMNS = [
   ['テンヤの重さ', 14, (t) => starText(t.tachiuo.tenya, 'tenya')],
   ['餌', 28, (t) => starText(t.tachiuo.baits, 'baits')],
   ['レンジ', 12, (t) => starText(t.tachiuo.ranges, 'ranges')],
+  ['距離', 12, (t) => starText(t.tachiuo.distances, 'distances')],
   ['誘い方', 18, (t) => starText(t.tachiuo.actions, 'actions')],
   ...TACHI_TACKLE_FIELDS.map(([k, label]) => [label, 14, (t) => t.tachiuo.tackle?.[k]]),
 ];
@@ -116,6 +118,7 @@ export function seasonSheets(trips, season, kind = 'aji') {
     stars('ワーム', s.stars.worms);
   }
   stars('レンジ', s.stars.ranges);
+  stars('距離', s.stars.distances);
   stars('誘い方', s.stars.actions);
 
   return [
