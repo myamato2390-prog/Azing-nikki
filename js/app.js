@@ -18,8 +18,9 @@ import { SHARE } from './config.js';
 import { packToLink, parseCardText, uploadPack, downloadPack, shortLinkMessage, shareIdIn, makeCardPack, checkCardPack, importCardPack, friendsOf, analysisTrips, ownTrips, isShared, sharedFrom } from './cards.js';
 import { shiomawari, tideForTrip } from './tide.js';
 import { sunTimes } from './sun.js';
+import { tideGraph } from './tidegraph.js';
 
-const APP_VERSION = '0.7.1';
+const APP_VERSION = '0.8.0';
 
 const state = {
   trips: [],
@@ -421,12 +422,13 @@ function cardHtml(t) {
       ${b.ranges.length || b.actions.length ? `<div><em>誘い</em>${stars('ranges')}${stars('actions')}</div>` : ''}
       ${b.bycatch?.length ? `<div><em>外道</em>${tags(b.bycatch, 'plain')}</div>` : ''}
     </section>` : ''}
-    <section class="grid">
+    <section class="grid" data-tg>
       ${cell('潮回り', esc(a.tide.shiomawari))}
       ${cell('常夜灯', esc(a.light))}
       ${cell('天気', esc(weather), 'w2')}
-      ${cell(a.tide.auto ? '満潮（めやす）' : '満潮', esc(highs), 'w2')}
-      ${cell(a.tide.auto ? '干潮（めやす）' : '干潮', esc(lows), 'w2')}
+      ${cell(a.tide.auto ? '満潮（めやす）' : '満潮', esc(highs), 'w2 tide-cell')}
+      ${cell(a.tide.auto ? '干潮（めやす）' : '干潮', esc(lows), 'w2 tide-cell')}
+      <div class="tg" hidden></div>
       ${cell('風', esc(wind), 'w2')}
       ${cell('日の出／入り', esc(formatSun(sunOf(t))), 'w2 sun')}
       ${cell('朝／最高', esc(formatDayTemps(t).replace('朝', '').replace('最高', '')), 'w2')}
@@ -521,6 +523,16 @@ function viewCards() {
     [...deck.children].forEach((card, j) => {
       if (Math.abs(j - i) > 1) return;
       $$('img[data-src]', card).forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+      // タイドグラフも表示中の前後だけ描く。描けない記録は満潮・干潮の文字のまま
+      const grid = $('.grid[data-tg]', card);
+      if (grid) {
+        grid.removeAttribute('data-tg');
+        const html = tideGraph(list[j], sunOf(list[j]));
+        if (html) {
+          $$('.tide-cell', grid).forEach((c) => c.remove());
+          const box = $('.tg', grid); box.innerHTML = html; box.hidden = false;
+        }
+      }
       // メモが3行に収まらないときだけ「続きを読む」を出す
       const mt = $('.memo-text', card);
       if (mt) $('.memo-more', card).hidden = mt.scrollHeight <= mt.clientHeight + 2;

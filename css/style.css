@@ -415,3 +415,25 @@ body.is-test .deck.with-banner { height: calc(100dvh - var(--top-h) - var(--nav-
 
 /* 0匹で記録（v0.7.1） */
 .zero-btn { margin-top: 8px; }
+
+/* タイドグラフ（v0.8.0） */
+.tg { grid-column: 1 / -1; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.tg svg { display: block; width: 100%; height: auto; }
+.tg text { text-anchor: middle; }
+.tg .tg-hour { fill: var(--sub); font-size: 9px; }
+.tg text[text-anchor="start"] { text-anchor: start; }
+.tg text[text-anchor="end"] { text-anchor: end; }
+.tg .tg-time { fill: var(--text); font-size: 10px; font-weight: 700; paint-order: stroke; stroke: var(--card); stroke-width: 2px; }
+.tg-night { fill: #000; opacity: .22; }
+:root[data-theme="light"] .tg-night { opacity: .09; }
+.tg-fish { fill: var(--kind); background: var(--kind); opacity: .45; }
+.tg-jiai { fill: #f08a3c; background: #f08a3c; opacity: .85; }
+.tg-line { fill: none; stroke: var(--main-text); stroke-width: 2; }
+.tg-axis { stroke: var(--line); }
+.tg-day { stroke: var(--sub); stroke-dasharray: 3 3; opacity: .6; }
+.tg-move { stroke: var(--text); stroke-dasharray: 2 2; opacity: .7; }
+.tg-dot { fill: var(--text); }
+.tg-legend { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 11px; color: var(--sub); }
+.tg-legend i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; margin-right: 3px; }
+.tg-note { margin-left: auto; }
+:root[data-theme="light"] .tg-fish { fill: color-mix(in srgb, var(--kind) 55%, #2b5876); background: color-mix(in srgb, var(--kind) 55%, #2b5876); opacity: .6; }
