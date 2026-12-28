@@ -13,7 +13,7 @@ export const PHASES = ['上げ始め', '上げの前半', '上げの後半', '�
 
 // 潮のどこで釣れたか。その潮で釣りをしていた時間のうち、時合だった割合（%）
 // 0匹の日も「釣れなかった時間」として数える。釣れたのに時合が未入力の日は、分からないので使わない
-// → { used: 使えた回数, phases: [{ label, mark, pct（少ないときは null）, trips, hours }], best: 番号 | -1 }
+// → { used: 使えた回数, phases: [{ label, pct（少ないときは null）, trips, hours }], best: 番号 | -1 }
 export function tidePattern(trips, sunOf) {
   const acc = PHASES.map(() => ({ fish: 0, hit: 0, ids: new Set() }));
   let used = 0;
@@ -35,13 +35,9 @@ export function tidePattern(trips, sunOf) {
       if (bands.some(([s, e]) => h >= s && h < e)) p.hit += 0.25;
     }
   }
-  // 画面には％ではなく印で出す。いつも（全部の潮の平均）と比べて ◎よく釣れる ○ふつう △あまり
-  const usual = acc.reduce((s, p) => s + p.hit, 0) / (acc.reduce((s, p) => s + p.fish, 0) || 1);
-  const markOf = (r) => (usual && r >= usual * 1.3 ? '◎' : usual && r >= usual * 0.7 ? '○' : '△');
   const phases = acc.map((p, i) => ({
     label: PHASES[i], trips: p.ids.size, hours: p.fish,
     pct: p.ids.size >= FEW ? Math.round((p.hit / p.fish) * 100) : null,
-    mark: p.ids.size >= FEW ? markOf(p.hit / p.fish) : '？',
   }));
   const top = Math.max(0, ...phases.map((p) => p.pct || 0));
   return { used, phases, best: top > 0 ? phases.findIndex((p) => p.pct === top) : -1 };

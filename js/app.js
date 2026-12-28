@@ -21,7 +21,7 @@ import { sunTimes } from './sun.js';
 import { tideGraph } from './tidegraph.js';
 import { tidePattern, hourly, byTerm } from './patterns.js';
 
-const APP_VERSION = '0.10.1';
+const APP_VERSION = '0.10.0';
 
 const state = {
   trips: [],
@@ -1456,8 +1456,8 @@ function patternHtml(kind) {
   const bars = tide.phases.map((p, i) => {
     const mid = L + (i + 0.5) * bw, h = ((p.pct || 0) / 100) * 88;
     return p.pct === null
-      ? `<text class="pt-few" x="${mid}" y="${bot - 5}">？</text>`
-      : `<rect class="${i === tide.best ? 'on' : ''}" x="${mid - bw / 2 + 3}" y="${bot - h}" width="${bw - 6}" height="${h}" rx="3"/><text class="pt-num" x="${mid}" y="${bot - h - 4}">${p.mark}</text>`;
+      ? `<text class="pt-few" x="${mid}" y="${bot - 5}">少ない</text>`
+      : `<rect class="${i === tide.best ? 'on' : ''}" x="${mid - bw / 2 + 3}" y="${bot - h}" width="${bw - 6}" height="${h}" rx="3"/><text class="pt-num" x="${mid}" y="${bot - h - 4}">${p.pct}%</text>`;
   }).join('');
   const curve = Array.from({ length: 81 }, (_, i) => `${i ? 'L' : 'M'}${(L + (i / 80) * (W - L * 2)).toFixed(1)},${(66 + Math.cos((i / 40) * Math.PI) * 44).toFixed(1)}`).join('');
   const axis = [[0, '干潮', 'start'], [0.25, '上げ', 'middle'], [0.5, '満潮', 'middle'], [0.75, '下げ', 'middle'], [1, '干潮', 'end']]
@@ -1480,10 +1480,9 @@ function patternHtml(kind) {
   return `<h3>🎯 釣れるパターン</h3>
     <p class="muted">全部の年の記録（${kindName(kind)} ${trips.length}回）で計算しています。</p>
     <section class="pattern"><h4>潮のどこで釣れたか</h4>
-      ${tide.best >= 0 ? `<div class="say">${tide.phases[tide.best].label}に、いちばんよく釣れています</div>` : '<div class="say">まだ記録が少ないです</div>'}
+      ${tide.best >= 0 ? `<div class="say">${tide.phases[tide.best].label}がいちばん釣れています</div>` : '<div class="say">まだ記録が少ないです</div>'}
       ${tide.phases.some((p) => p.pct !== null) ? `<svg viewBox="0 0 ${W} 138" role="img" aria-label="潮のどこで釣れたか">${bars}<path d="${curve}"/><line x1="${L}" x2="${W - L}" y1="${bot}" y2="${bot}"/>${axis}</svg>` : ''}
-      <div class="pt-legend"><span><b>◎</b> よく釣れる</span><span><b>○</b> ふつう</span><span><b>△</b> あまり</span><span><b>？</b> まだ不明</span></div>
-      <p>棒が高いほど、その潮で時合になりやすい（${tide.used}回の記録から）</p></section>
+      <p>数字は、その潮で釣りをしていた時間のうち、時合だった割合（めやす）。港・開始・終了・時合が入っている${tide.used}回で計算</p></section>
     <section class="pattern"><h4>1時間あたりの匹数</h4>
       ${hour.all.trips ? `<div class="say">いつもは 1時間に ${hour.all.rate}匹</div>
       ${rows(hour.by((t) => t.river))}<hr>${rows(hour.by((t) => t.sea?.tide?.shiomawari))}
